@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Margem</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background: #f9f9f9;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px;
+      width: 100%;
+      background: #007bff;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .resultado {
+      margin-top: 25px;
+      padding: 15px;
+      background: #f1f1f1;
+      border-radius: 8px;
+    }
+    .resultado h2 {
+      margin-top: 0;
+    }
+    .valor {
+      font-weight: bold;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Calculadora de Margem</h1>
+    <label>Preço Fornecedor (R$)</label>
+    <input type="number" id="precoFornecedor" step="0.01">
+
+    <label>Custo Fixo/Frete (R$)</label>
+    <input type="number" id="custoFixo" step="0.01">
+
+    <label>Categoria (%)</label>
+    <input type="number" id="categoria" step="0.01">
+
+    <label>Imposto (%)</label>
+    <input type="number" id="imposto" step="0.01">
+
+    <label>Vendas por Dia</label>
+    <input type="number" id="vendasDia" value="60">
+
+    <button onclick="calcular()">Calcular</button>
+
+    <div class="resultado" id="resultado"></div>
+  </div>
+
+  <script>
+    function calcular() {
+      const precoFornecedor = parseFloat(document.getElementById("precoFornecedor").value) || 0;
+      const custoFixo = parseFloat(document.getElementById("custoFixo").value) || 0;
+      const categoria = parseFloat(document.getElementById("categoria").value) || 0;
+      const imposto = parseFloat(document.getElementById("imposto").value) || 0;
+      const vendasDia = parseInt(document.getElementById("vendasDia").value) || 0;
+
+      const percTotal = (categoria + imposto) / 100;
+
+      // Preço mínimo / Preço zero
+      const precoMinimo = (precoFornecedor + custoFixo) / (1 - percTotal);
+
+      // Preço médio concorrente (estimado igual ao precoMinimo no exemplo)
+      const precoConcorrente = precoMinimo;
+
+      // Margem por unidade
+      const precoVenda = precoConcorrente * (1 + percTotal);
+      const margemUnidade = precoVenda - (precoFornecedor + custoFixo);
+
+      // Margem/dia e mês
+      const margemDia = margemUnidade * vendasDia;
+      const margemMes = margemDia * 30;
+
+      // Resultado faturamento
+      const resultadoUnit = precoVenda - custoFixo - precoFornecedor;
+      const faturamentoDia = resultadoUnit * vendasDia;
+      const faturamentoMes = faturamentoDia * 30;
+
+      document.getElementById("resultado").innerHTML = `
+        <h2>Resultados:</h2>
+        <p>Preço Mínimo / Zero: <span class="valor">R$ ${precoMinimo.toFixed(2)}</span></p>
+        <p>Preço de Venda: <span class="valor">R$ ${precoVenda.toFixed(2)}</span></p>
+        <p>Margem por Unidade: <span class="valor">R$ ${margemUnidade.toFixed(2)}</span></p>
+        <p>Margem por Dia (${vendasDia} vendas): <span class="valor">R$ ${margemDia.toFixed(2)}</span></p>
+        <p>Margem por Mês: <span class="valor">R$ ${margemMes.toFixed(2)}</span></p>
+        <hr>
+        <p>Faturamento por Unidade (após custos): <span class="valor">R$ ${resultadoUnit.toFixed(2)}</span></p>
+        <p>Faturamento por Dia: <span class="valor">R$ ${faturamentoDia.toFixed(2)}</span></p>
+        <p>Faturamento por Mês: <span class="valor">R$ ${faturamentoMes.toFixed(2)}</span></p>
+      `;
+    }
+  </script>
+</body>
+</html>
